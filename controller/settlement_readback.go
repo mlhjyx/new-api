@@ -279,6 +279,8 @@ func settlementReadbackAllowedLegacyOtherField(name string) bool {
 		"cache_creation_ratio_5m",
 		"cache_creation_tokens_1h",
 		"cache_creation_ratio_1h",
+		"cache_creation_tokens_12h",
+		"cache_creation_ratio_12h",
 		"reject_reason",
 		"image",
 		"image_ratio",

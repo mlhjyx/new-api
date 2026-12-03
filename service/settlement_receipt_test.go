@@ -34,6 +34,9 @@ func (*settlementTestBilling) Refund(*gin.Context)      {}
 func (*settlementTestBilling) NeedsRefund() bool        { return true }
 func (*settlementTestBilling) GetPreConsumedQuota() int { return 15 }
 func (*settlementTestBilling) Reserve(int) error        { return nil }
+func (*settlementTestBilling) ReserveBeforeSubmit(int) error {
+	return nil
+}
 
 func settlementReceiptBinding(t *testing.T, tokenID int, requestByte string, nonceByte string) *model.SettlementReadbackBinding {
 	t.Helper()

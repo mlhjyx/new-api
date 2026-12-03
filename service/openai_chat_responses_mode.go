@@ -1,9 +1,9 @@
 package service
 
 import (
-	"regexp"
 	"sync"
 
+	"github.com/MoeForge/moego/regexp"
 	relaycommon "github.com/QuantumNous/new-api/relay/common"
 	"github.com/QuantumNous/new-api/setting/model_setting"
 )

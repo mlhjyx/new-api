@@ -26,7 +26,7 @@ func TestCorrespondingSourceRouteRequiresNoAuthenticationOrDatabase(t *testing.T
 	common.BuildReleaseVersion = "production-parity-" + revision
 	common.BuildReleaseRevision = revision
 	common.BuildReleaseGitTree = strings.Repeat("c", 40)
-	common.BuildUpstreamRevision = "633b4c5b190dc1af99a2814391354d86948e7943"
+	common.BuildUpstreamRevision = "04dfcbb7128982d78b63a2ecb15f6d20c7305f44"
 	common.BuildPatchSeriesSHA256, common.BuildPatchedTreeSHA256 = digest, digest
 	common.BuildRecipeSHA256, common.BuildModuleGraphSHA256 = digest, digest
 	common.BuildCorrespondingSourceURI = "https://github.com/mlhjyx/new-api/tree/" + revision

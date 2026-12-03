@@ -22,7 +22,7 @@ func TestRunVerifiesThePinnedUpstreamManifest(t *testing.T) {
 	exitCode := run([]string{"verify-upstream", "--repo", repo}, &stdout, &stderr)
 
 	assert.Equal(t, 0, exitCode)
-	assert.Equal(t, "633b4c5b190dc1af99a2814391354d86948e7943\n", stdout.String())
+	assert.Equal(t, "04dfcbb7128982d78b63a2ecb15f6d20c7305f44\n", stdout.String())
 	assert.Empty(t, stderr.String())
 }
 

@@ -17,8 +17,8 @@ import (
 )
 
 const (
-	testBaseArchiveSHA = "79730bae9aacbc671997551b0fa16cfda892575f71e31c804e2d6ae8b211a77c"
-	testBaseCommit     = "633b4c5b190dc1af99a2814391354d86948e7943"
+	testBaseArchiveSHA = "231df284269fb655489635de17f29e3b142f9f1a502f5faab1e595cb2127f46f"
+	testBaseCommit     = "04dfcbb7128982d78b63a2ecb15f6d20c7305f44"
 )
 
 func TestPinnedUpstreamBaseMatchesApprovedGitObject(t *testing.T) {
@@ -29,11 +29,11 @@ func TestPinnedUpstreamBaseMatchesApprovedGitObject(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "https://github.com/QuantumNous/new-api", manifest.CanonicalURL)
 	assert.Equal(t, testBaseCommit, manifest.Commit)
-	assert.Equal(t, "49914c98d34046b597d1dfa2ab0f0e022fc4642b", manifest.GitTree)
+	assert.Equal(t, "38cb6ab1d0b025ac4ed4968cee8691787e0c816b", manifest.GitTree)
 	assert.Equal(t, testBaseArchiveSHA, manifest.SourceArchiveSHA256)
 	assert.Equal(t, "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef", manifest.LicenseSHA256)
 	assert.Equal(t, "528067fcdf4f9d7e3fdb489d02cbdd36a0efa63fc2eb1686340612c26beb9f33", manifest.NoticeSHA256)
-	assert.Equal(t, "9fbf84bd75bdb45d8d430c32ddf02816bb8e6828b49c66d92f4b047b0f74361b", manifest.ThirdPartySHA256)
+	assert.Equal(t, "7c653bfa672402ad1600d233ed3236f10f5e63cffdf954b65ab88dbc4c30d408", manifest.ThirdPartySHA256)
 }
 
 func TestGenerateSourceProvenanceBindsCleanExactRevision(t *testing.T) {
@@ -238,7 +238,7 @@ func TestClosedProvenanceAndReceiptRejectUnknownOrMissingFields(t *testing.T) {
 		return err
 	}())
 
-	duplicate := []byte(`{"schema_version":"new-api-upstream-base/v1","canonical_url":"https://github.com/QuantumNous/new-api","canonical_url":"https://github.com/QuantumNous/new-api","commit":"633b4c5b190dc1af99a2814391354d86948e7943","git_tree":"49914c98d34046b597d1dfa2ab0f0e022fc4642b","tree_archive_sha256":"4887a0d45023fc349fff7dacb52effe25a21d2578696744504e27799cfa293ad","source_archive_sha256":"79730bae9aacbc671997551b0fa16cfda892575f71e31c804e2d6ae8b211a77c","license_sha256":"8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef","notice_sha256":"528067fcdf4f9d7e3fdb489d02cbdd36a0efa63fc2eb1686340612c26beb9f33","third_party_sha256":"9fbf84bd75bdb45d8d430c32ddf02816bb8e6828b49c66d92f4b047b0f74361b"}`)
+	duplicate := []byte(`{"schema_version":"new-api-upstream-base/v1","canonical_url":"https://github.com/QuantumNous/new-api","canonical_url":"https://github.com/QuantumNous/new-api","commit":"04dfcbb7128982d78b63a2ecb15f6d20c7305f44","git_tree":"38cb6ab1d0b025ac4ed4968cee8691787e0c816b","tree_archive_sha256":"c3174d71c529c665250b7459106ca5f8b0eef73ec4b5ea4ab3fcaf95e1a333e4","source_archive_sha256":"231df284269fb655489635de17f29e3b142f9f1a502f5faab1e595cb2127f46f","license_sha256":"8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef","notice_sha256":"528067fcdf4f9d7e3fdb489d02cbdd36a0efa63fc2eb1686340612c26beb9f33","third_party_sha256":"7c653bfa672402ad1600d233ed3236f10f5e63cffdf954b65ab88dbc4c30d408"}`)
 	_, err := DecodeUpstreamBase(duplicate)
 	assert.ErrorContains(t, err, "duplicate")
 }
@@ -396,6 +396,8 @@ func (fixture *gitFixture) writeRequiredBuildFiles(t *testing.T) {
 	fixture.write(t, "relaykit/go.sum", "")
 	fixture.write(t, "tokenkit/go.mod", "module example.invalid/release-fixture/tokenkit\n\ngo 1.25.1\n")
 	fixture.write(t, "tokenkit/go.sum", "")
+	fixture.write(t, "pluginkit/go.mod", "module example.invalid/release-fixture/pluginkit\n\ngo 1.25.1\n")
+	fixture.write(t, "pluginkit/go.sum", "")
 	fixture.write(t, "web/package.json", "{}\n")
 	fixture.write(t, "web/shared/lobe-ui-adapter/package.json", "{}\n")
 	fixture.write(t, "web/bun.lock", "{}\n")

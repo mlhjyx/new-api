@@ -19,9 +19,9 @@ const (
 	canonicalForkRepository     = "mlhjyx/new-api"
 	canonicalForkImage          = "ghcr.io/mlhjyx/new-api"
 	exactReleaseBranch          = "production-parity/settlement-readback-v1"
-	protectedReadmeSHA256       = "2a3cff54ee1b8ea01790c1b5949ca52901f2835a36241a926bea7124b16ca33b"
+	protectedReadmeSHA256       = "984514de383efc6c69d1947e334638b3444b5555762e020a53f9325fff264092"
 	protectedPRTemplateSHA256   = "be4550d1ce1a56bd270909e509858f7515d78a71f03c802a965ceba111440ed0"
-	protectedGitleaksIgnoreSHA  = "cce1d50560c412f267655fbb421b18271ab345ebaac478b5e83a2ba35a2b37c1"
+	protectedGitleaksIgnoreSHA  = "5c6e3ec01eb29f84e1746a7b37e4c8d8b51e409d61c5cdc4d876e71f10028835"
 	protectedGoVetBaselineSHA   = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 	pinnedGitleaksImage         = "zricethezav/gitleaks:v8.30.0@sha256:691af3c7c5a48b16f187ce3446d5f194838f91238f27270ed36eef6359a574d9"
 )
@@ -178,7 +178,7 @@ func verifyForkWorkflowRegistration(repoDir string) error {
 	for _, required := range []string{
 		"`mlhjyx/new-api`",
 		"`production-parity/settlement-readback-v1`",
-		"`633b4c5b190dc1af99a2814391354d86948e7943`",
+		"`04dfcbb7128982d78b63a2ecb15f6d20c7305f44`",
 		"--repo mlhjyx/new-api",
 		"workflow must exist on the fork default branch",
 		"Never merge, rebase, or copy unreviewed upstream commits",
@@ -388,7 +388,7 @@ func verifyProductionDockerfile(repoDir string) (string, string, error) {
 	if !strings.Contains(content, "CGO_ENABLED=0") || strings.Contains(content, "CGO_ENABLED=1") {
 		return "", "", errors.New("production binary must be CGO-disabled")
 	}
-	// Upstream v1.0.0-rc.44 builds one web app: the adapter manifest must be in
+	// The upstream build uses one web app: the adapter manifest must be in
 	// place before the frozen install, and the full web tree (adapter sources
 	// included) is copied before the build.
 	adapterManifest := "COPY web/shared/lobe-ui-adapter/package.json ./shared/lobe-ui-adapter/package.json\nRUN bun install --frozen-lockfile\nCOPY ./web ./\n"

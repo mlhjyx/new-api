@@ -1,13 +1,31 @@
 # New API fork license and distribution review
 
-Status: **ENGINEERING APPROVED**
+Status for upstream v1.0.0-rc.52: **HOLD for external distribution**.
 
-This record is engineering evidence for the planned
-`ghcr.io/mlhjyx/new-api` OCI distribution and its public corresponding source.
-It is not legal advice and does not by itself authorize publication. The
-machine-readable review is `APPROVED` only because every dependency previously
-holding this engineering gate has either been replaced by verified licensed
-bytes or removed from the frozen build graph.
+The corresponding source and dependency evidence below is for the local build
+and for any future distribution review. The owner must confirm the rc.52
+dependency changes before the external release gate can be reopened.
+
+## Upstream v1.0.0-rc.52
+
+- The lockfiles select 75 direct Go dependencies, 83 web dependencies and 3
+  Electron dependencies. The workspace icon adapter still removes the two
+  unlicensed peers from the Bun lock.
+- `go-epay@v0.0.6` is pinned by its Go checksum and the exact MIT license bytes.
+  The prior v0.0.5 license SHA-256 also matches the v0.0.6 module archive.
+- MoeForge `moego@v0.1.0-alpha.5` uses MIT, `moejs@v0.1.0` uses Apache-2.0,
+  and `ledongthuc/pdf` uses BSD-3-Clause. The linked moejs locale,
+  character/IDNA and ICU data and code retain their Unicode-3.0 and applicable
+  ICU notices, and the V8 port retains the BSD-3-Clause notice. The tzdata
+  tables are public domain. The upstream bundled notices accompany the image.
+- The new in-tree `pluginkit` module shares the project's AGPL-3.0-only
+  license. Changed locked npm artifacts with non-MIT/Apache/BSD terms are
+  `dompurify@3.4.17` (Apache-2.0 or MPL-2.0) and ISC dependencies
+  `lucide-react@1.34.0`, `knip@6.43.0`, `unbash@6.0.1` and `yaml@2.9.1`.
+  The existing resolved Lora and Public Sans fonts remain OFL-1.1.
+- Confirm retention of the bundled notices, AGPL corresponding-source
+  access and the Apache-2.0 license election for DOMPurify before any external
+  distribution. The local image uses the public exact Git commit archive.
 
 ## Preserved upstream terms
 

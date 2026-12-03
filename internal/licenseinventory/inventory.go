@@ -22,8 +22,8 @@ const (
 	upstreamNoticeSHA256     = "528067fcdf4f9d7e3fdb489d02cbdd36a0efa63fc2eb1686340612c26beb9f33"
 	forkNoticeMarker         = "\n==== GrowthOS Fork Modification Notice ===="
 	runtimeEpayModule        = "github.com/Calcium-Ion/go-epay"
-	runtimeEpayVersion       = "v0.0.5"
-	runtimeEpayModuleSum     = "h1:TgIx44c/bhdFqso4kbmDzZFzgyDJLma5hMDNA6sOXbo="
+	runtimeEpayVersion       = "v0.0.6"
+	runtimeEpayModuleSum     = "h1:u8EswoIlWSY4OX5h6G0ptXXX/ZEjUYKS3Gr7cH2agJ8="
 	runtimeEpayLicenseSHA256 = "86f028deb5895d8994571a0393face710851c29bb938e9b23fe7a9828efd99a8"
 )
 
@@ -256,7 +256,7 @@ func expectedDirectDependencies(repoDir string) (map[string]dependency, map[stri
 		return nil, nil, nil, err
 	}
 	bunPackages := parseBunPackages(bunLock)
-	// Upstream v1.0.0-rc.44 ships a single web app in web/.
+	// The single web application and its workspace adapter live in web/.
 	items, err := parseWebPackage(repoDir, filepath.Join(repoDir, "web", "package.json"), bunPackages)
 	if err != nil {
 		return nil, nil, nil, err
@@ -640,13 +640,13 @@ func validateDependencyResolutions(resolutions []dependencyResolution, adapterSH
 			Ecosystem:          "Go",
 			Name:               "github.com/Calcium-Ion/go-epay",
 			PreviousVersion:    "v0.0.4",
-			ResolvedVersion:    "v0.0.5",
-			ArtifactIntegrity:  "h1:TgIx44c/bhdFqso4kbmDzZFzgyDJLma5hMDNA6sOXbo=",
+			ResolvedVersion:    "v0.0.6",
+			ArtifactIntegrity:  "h1:u8EswoIlWSY4OX5h6G0ptXXX/ZEjUYKS3Gr7cH2agJ8=",
 			LicenseExpression:  "MIT",
 			LicenseFileSHA256:  "86f028deb5895d8994571a0393face710851c29bb938e9b23fe7a9828efd99a8",
 			BundleReachability: "runtime-linked",
 			Decision:           "UPGRADED_TO_EXACT_LICENSED_COMMIT",
-			EvidenceURI:        "https://github.com/Calcium-Ion/go-epay/blob/b6694eb473b09a94decd8ee71f9946156fda5e17/LICENSE",
+			EvidenceURI:        "https://github.com/Calcium-Ion/go-epay/blob/4f81ae251ad9f92bbb0439e3c349ac7d9d29dbae/LICENSE",
 		},
 		"@giscus/react": {
 			Ecosystem:          "npm",

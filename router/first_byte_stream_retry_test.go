@@ -3,6 +3,7 @@ package router
 import (
 	"bytes"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"sync/atomic"
@@ -13,6 +14,7 @@ import (
 	"github.com/QuantumNous/new-api/constant"
 	"github.com/QuantumNous/new-api/model"
 	"github.com/QuantumNous/new-api/relaykit/types"
+	"github.com/QuantumNous/new-api/setting/operation_setting"
 	"github.com/bytedance/gopkg/util/gopool"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -22,6 +24,7 @@ const (
 	plainRelayTokenID  = 43
 	plainRelayTokenKey = "plainrelaytoken"
 	plainRelayUserID   = 7
+	plainStreamBody    = `{"model":"gpt-4o-mini","stream":true,"messages":[{"role":"user","content":"hello"}],"client_extension":{"explicit_zero":0}}`
 )
 
 func plainRelayChunk(content string, finishReason string) string {
@@ -58,7 +61,11 @@ func TestUnboundStreamFailureBeforeFirstByteIsRetriedWithoutBilling(t *testing.T
 		t.Run(attempt.name+" with one retry", func(t *testing.T) {
 			// Arrange
 			var upstreamCalls atomic.Int32
-			upstream := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
+			upstream := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+				body, err := io.ReadAll(request.Body)
+				assert.NoError(t, err)
+				assert.Equal(t, plainStreamBody, string(body))
+				assert.EqualValues(t, len(plainStreamBody), request.ContentLength)
 				call := upstreamCalls.Add(1)
 				writer.Header().Set("Content-Type", "text/event-stream")
 				if call == 1 {
@@ -68,9 +75,16 @@ func TestUnboundStreamFailureBeforeFirstByteIsRetriedWithoutBilling(t *testing.T
 				_, _ = writer.Write([]byte(plainRelayCompleteStream()))
 			}))
 			defer upstream.Close()
-			_, engine := newSettlementDispatchIntegrationHarness(t, fmt.Sprintf("first-byte-retry-%d", index), upstream.URL, constant.ChannelTypeOpenAI, "")
+			db, engine := newSettlementDispatchIntegrationHarness(t, fmt.Sprintf("first-byte-retry-%d", index), upstream.URL, constant.ChannelTypeNewAPI, "")
+			require.NoError(t, db.Model(&model.Channel{}).Where("id = ?", 7).
+				Update("setting", `{"pass_through_body_enabled":true}`).Error)
 			createPlainRelayToken(t)
 			setRetryTimes(t, 1)
+			originalRanges := operation_setting.AutomaticRetryStatusCodesToString()
+			t.Cleanup(func() {
+				require.NoError(t, operation_setting.AutomaticRetryStatusCodesFromString(originalRanges))
+			})
+			require.NoError(t, operation_setting.AutomaticRetryStatusCodesFromString("429,500-503,520-523,525-599"))
 
 			// Act
 			response := performPlainStreamRequest(engine)
@@ -166,7 +180,7 @@ func setRetryTimes(t *testing.T, retryTimes int) {
 }
 
 func performPlainStreamRequest(engine http.Handler) *httptest.ResponseRecorder {
-	request := httptest.NewRequest(http.MethodPost, "/v1/chat/completions", bytes.NewBufferString(`{"model":"gpt-4o-mini","stream":true,"messages":[{"role":"user","content":"hello"}]}`))
+	request := httptest.NewRequest(http.MethodPost, "/v1/chat/completions", bytes.NewBufferString(plainStreamBody))
 	request.Header.Set("Authorization", "Bearer sk-"+plainRelayTokenKey)
 	request.Header.Set("Content-Type", "application/json")
 	recorder := httptest.NewRecorder()

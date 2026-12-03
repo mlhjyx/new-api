@@ -48,8 +48,8 @@ func TestPolicyRejectsProtectedProjectIdentityDrift(t *testing.T) {
 		{name: "upstream README", path: "README.md", oldValue: "Built with ❤️ by QuantumNous", newValue: "Built by GrowthOS", expectedErr: "README"},
 		{name: "upstream PR template", path: ".github/PULL_REQUEST_TEMPLATE.md", oldValue: "# ⚠️ 提交说明 / PR Notice", newValue: "# Fork PR", expectedErr: "pull request template"},
 		{name: "AI disclosure", path: "release/pull-request-description.md", oldValue: "OpenAI Codex", newValue: "automated tooling", expectedErr: "AI assistance"},
-		{name: "secret allowlist", path: ".gitleaksignore", oldValue: "Dockerfile:generic-api-key:142", newValue: "Dockerfile:generic-api-key:*", expectedErr: "secret allowlist"},
-		// The rc.44 baseline is empty (vet is clean); any added finding drifts.
+		{name: "secret allowlist", path: ".gitleaksignore", oldValue: "Dockerfile:generic-api-key:151", newValue: "Dockerfile:generic-api-key:*", expectedErr: "secret allowlist"},
+		// The rc.52 baseline is empty (vet is clean); any added finding drifts.
 		{name: "vet baseline", path: "release/go-vet-baseline.txt", oldValue: "", newValue: "relay/channel/baidu/adaptor.go:30:2: unreachable code\n", expectedErr: "vet baseline"},
 	}
 	for _, test := range tests {
@@ -352,7 +352,7 @@ func TestForkWorkflowRegistrationUsesOnlyTheExactForkAndReleaseBranch(t *testing
 
 	assert.Contains(t, content, "`mlhjyx/new-api`")
 	assert.Contains(t, content, "`production-parity/settlement-readback-v1`")
-	assert.Contains(t, content, "`633b4c5b190dc1af99a2814391354d86948e7943`")
+	assert.Contains(t, content, "`04dfcbb7128982d78b63a2ecb15f6d20c7305f44`")
 	assert.Contains(t, content, "--repo mlhjyx/new-api")
 	assert.Contains(t, content, "workflow must exist on the fork default branch")
 	assert.Contains(t, content, "Never merge, rebase, or copy unreviewed upstream commits")

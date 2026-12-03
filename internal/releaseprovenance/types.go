@@ -14,13 +14,13 @@ const (
 	CanonicalForkURL     = "https://github.com/mlhjyx/new-api"
 	CanonicalOCIRepo     = "ghcr.io/mlhjyx/new-api"
 
-	PinnedUpstreamCommit              = "633b4c5b190dc1af99a2814391354d86948e7943"
-	PinnedUpstreamGitTree             = "49914c98d34046b597d1dfa2ab0f0e022fc4642b"
-	PinnedUpstreamTreeArchiveSHA256   = "4887a0d45023fc349fff7dacb52effe25a21d2578696744504e27799cfa293ad"
-	PinnedUpstreamSourceArchiveSHA256 = "79730bae9aacbc671997551b0fa16cfda892575f71e31c804e2d6ae8b211a77c"
+	PinnedUpstreamCommit              = "04dfcbb7128982d78b63a2ecb15f6d20c7305f44"
+	PinnedUpstreamGitTree             = "38cb6ab1d0b025ac4ed4968cee8691787e0c816b"
+	PinnedUpstreamTreeArchiveSHA256   = "c3174d71c529c665250b7459106ca5f8b0eef73ec4b5ea4ab3fcaf95e1a333e4"
+	PinnedUpstreamSourceArchiveSHA256 = "231df284269fb655489635de17f29e3b142f9f1a502f5faab1e595cb2127f46f"
 	PinnedUpstreamLicenseSHA256       = "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef"
 	PinnedUpstreamNoticeSHA256        = "528067fcdf4f9d7e3fdb489d02cbdd36a0efa63fc2eb1686340612c26beb9f33"
-	PinnedUpstreamThirdPartySHA256    = "9fbf84bd75bdb45d8d430c32ddf02816bb8e6828b49c66d92f4b047b0f74361b"
+	PinnedUpstreamThirdPartySHA256    = "7c653bfa672402ad1600d233ed3236f10f5e63cffdf954b65ab88dbc4c30d408"
 )
 
 var (
