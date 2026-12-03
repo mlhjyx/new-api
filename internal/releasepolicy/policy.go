@@ -21,7 +21,7 @@ const (
 	exactReleaseBranch          = "production-parity/settlement-readback-v1"
 	protectedReadmeSHA256       = "984514de383efc6c69d1947e334638b3444b5555762e020a53f9325fff264092"
 	protectedPRTemplateSHA256   = "be4550d1ce1a56bd270909e509858f7515d78a71f03c802a965ceba111440ed0"
-	protectedGitleaksIgnoreSHA  = "5c6e3ec01eb29f84e1746a7b37e4c8d8b51e409d61c5cdc4d876e71f10028835"
+	protectedGitleaksIgnoreSHA  = "644b20bdfba0900bc1d6892d486449d42f364cb22503fe850cb017251f9eecd8"
 	protectedGoVetBaselineSHA   = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 	pinnedGitleaksImage         = "zricethezav/gitleaks:v8.30.0@sha256:691af3c7c5a48b16f187ce3446d5f194838f91238f27270ed36eef6359a574d9"
 )

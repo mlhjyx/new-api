@@ -41,6 +41,7 @@ c59f6fd553921702cb47dacadc9731fa01548e96:plugins/jimeng_responses_test.go:generi
 # VChart minifies `nx.gaugePointer=` immediately after the literal `sankey`;
 # the generic-key rule treats that JavaScript property assignment as a key.
 web/dist/static/js/async/39243.288a1dc690.js:generic-api-key:2
+web/dist/static/js/async/39243.be9fcf32c7.js:generic-api-key:2
 # node-forge's minified PKCS#12 OID table and TLS handshake method names
 # (`pbeWithSHAAnd3-KeyTripleDES-CBC`, `handleClientKeyExchange`).
 web/dist/static/js/async/34369.c570de6c15.js:generic-api-key:1
