@@ -1,4 +1,5 @@
 ARG NEW_API_VERSION
+ARG BUILD_RELEASE_PROFILE=managed
 ARG RELEASE_REVISION
 ARG RELEASE_GIT_TREE
 ARG UPSTREAM_REVISION
@@ -15,7 +16,7 @@ ARG NOTICE_SHA256
 ARG THIRD_PARTY_SHA256
 ARG GO_MODULE_PROXY=https://proxy.golang.org,direct
 
-FROM oven/bun:1.4.0@sha256:5ff609364c049b54eb0ff560ec96319729a972078ef2c755d758f0c6ef89c2d6 AS builder
+FROM oven/bun:1.4.4@sha256:1d22548f177f4ff38e0c15baa3c2c46c6c2060ba2d1bc573bb4720b407548f1d AS builder
 
 ARG NEW_API_VERSION
 WORKDIR /build/web
@@ -25,9 +26,10 @@ RUN bun install --frozen-lockfile
 COPY ./web ./
 RUN DISABLE_ESLINT_PLUGIN='true' VITE_REACT_APP_VERSION="${NEW_API_VERSION}" bun run build
 
-FROM golang:1.26.1-alpine@sha256:2389ebfa5b7f43eeafbd6be0c3700cc46690ef842ad962f6c5bd6be49ed82039 AS builder2
+FROM golang:1.26.10-alpine@sha256:9ce231b28998b32e116927c61aa5c406183061d4f3f2d61b292c88e7f6bdf7ca AS builder2
 
 ARG NEW_API_VERSION
+ARG BUILD_RELEASE_PROFILE
 ARG RELEASE_REVISION
 ARG RELEASE_GIT_TREE
 ARG UPSTREAM_REVISION
@@ -52,10 +54,10 @@ ENV GOEXPERIMENT=greenteagc
 
 WORKDIR /build
 COPY go.mod go.sum ./
-# relaykit and tokenkit are local modules referenced via replace; their go.mod
-# files must be present for go mod download to resolve the main module graph.
+# Local module manifests are needed before resolving the root module graph.
 COPY relaykit/go.mod ./relaykit/go.mod
 COPY tokenkit/go.mod ./tokenkit/go.mod
+COPY pluginkit/go.mod ./pluginkit/go.mod
 RUN --mount=type=cache,id=new-api-go-mod,target=/go/pkg/mod,sharing=locked \
     set -eu; \
     for attempt in 1 2 3; do \
@@ -71,9 +73,14 @@ RUN set -eu; \
     test "${#RELEASE_REVISION}" -eq 40; \
     test "${#RELEASE_GIT_TREE}" -eq 40; \
     test "${NEW_API_VERSION}" = "production-parity-${RELEASE_REVISION}"; \
-    test "${UPSTREAM_REVISION}" = "633b4c5b190dc1af99a2814391354d86948e7943"; \
+    test "${UPSTREAM_REVISION}" = "04dfcbb7128982d78b63a2ecb15f6d20c7305f44"; \
     test "${CORRESPONDING_SOURCE_URI}" = "https://github.com/mlhjyx/new-api/tree/${RELEASE_REVISION}"; \
-    test "${CORRESPONDING_SOURCE_ARCHIVE_URI}" = "https://github.com/mlhjyx/new-api/releases/download/source-${RELEASE_REVISION}/new-api-${RELEASE_REVISION}.tar.gz"; \
+    case "${BUILD_RELEASE_PROFILE}" in \
+      managed) archive_uri="https://github.com/mlhjyx/new-api/releases/download/source-${RELEASE_REVISION}/new-api-${RELEASE_REVISION}.tar.gz" ;; \
+      local) archive_uri="https://github.com/mlhjyx/new-api/archive/${RELEASE_REVISION}.tar.gz" ;; \
+      *) exit 1 ;; \
+    esac; \
+    test "${CORRESPONDING_SOURCE_ARCHIVE_URI}" = "${archive_uri}"; \
     test "${LICENSE_SHA256}" = "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef"; \
     for digest in "${PATCH_SERIES_SHA256}" "${PATCHED_TREE_SHA256}" "${BUILD_RECIPE_SHA256}" "${MODULE_GRAPH_SHA256}" "${CORRESPONDING_SOURCE_ARCHIVE_SHA256}" "${SOURCE_SBOM_SHA256}" "${LICENSE_SHA256}" "${NOTICE_SHA256}" "${THIRD_PARTY_SHA256}"; do \
       case "${digest}" in *[!0-9a-f]*|'') exit 1 ;; esac; \
@@ -83,10 +90,10 @@ RUN set -eu; \
 RUN --mount=type=cache,id=new-api-go-mod,target=/go/pkg/mod,sharing=locked \
     --mount=type=cache,id=new-api-go-build,target=/root/.cache/go-build,sharing=locked \
     GOPROXY="${GO_MODULE_PROXY}" GOSUMDB=sum.golang.org go build -trimpath -mod=readonly \
-    -pgo="$(GOPROXY="${GO_MODULE_PROXY}" go list -mod=readonly -m -f '{{.Dir}}' github.com/Calcium-Ion/moejs)/default.pgo" \
+    -pgo="$(GOPROXY="${GO_MODULE_PROXY}" go list -mod=readonly -m -f '{{.Dir}}' github.com/MoeForge/moejs)/default.pgo" \
     -ldflags "-s -w \
     -X github.com/QuantumNous/new-api/common.Version=${NEW_API_VERSION} \
-    -X github.com/QuantumNous/new-api/common.BuildReleaseProfile=managed \
+    -X github.com/QuantumNous/new-api/common.BuildReleaseProfile=${BUILD_RELEASE_PROFILE} \
     -X github.com/QuantumNous/new-api/common.BuildReleaseVersion=${NEW_API_VERSION} \
     -X github.com/QuantumNous/new-api/common.BuildReleaseRevision=${RELEASE_REVISION} \
     -X github.com/QuantumNous/new-api/common.BuildReleaseGitTree=${RELEASE_GIT_TREE} \
@@ -114,6 +121,7 @@ RUN set -eu; \
 FROM scratch AS runtime
 
 ARG NEW_API_VERSION
+ARG BUILD_RELEASE_PROFILE
 ARG RELEASE_REVISION
 ARG RELEASE_GIT_TREE
 ARG UPSTREAM_REVISION
@@ -137,11 +145,12 @@ LABEL org.opencontainers.image.title="new-api" \
       org.opencontainers.image.revision="${RELEASE_REVISION}" \
       org.opencontainers.image.version="${NEW_API_VERSION}" \
       org.opencontainers.image.licenses="AGPL-3.0-only" \
+      io.growthos.new-api.build.profile="${BUILD_RELEASE_PROFILE}" \
       io.growthos.new-api.upstream.source="https://github.com/QuantumNous/new-api" \
       io.growthos.new-api.upstream.revision="${UPSTREAM_REVISION}" \
-      io.growthos.new-api.upstream.git-tree="49914c98d34046b597d1dfa2ab0f0e022fc4642b" \
-      io.growthos.new-api.upstream.tree-sha256="4887a0d45023fc349fff7dacb52effe25a21d2578696744504e27799cfa293ad" \
-      io.growthos.new-api.upstream.source-archive-sha256="79730bae9aacbc671997551b0fa16cfda892575f71e31c804e2d6ae8b211a77c" \
+      io.growthos.new-api.upstream.git-tree="38cb6ab1d0b025ac4ed4968cee8691787e0c816b" \
+      io.growthos.new-api.upstream.tree-sha256="c3174d71c529c665250b7459106ca5f8b0eef73ec4b5ea4ab3fcaf95e1a333e4" \
+      io.growthos.new-api.upstream.source-archive-sha256="231df284269fb655489635de17f29e3b142f9f1a502f5faab1e595cb2127f46f" \
       io.growthos.new-api.fork.git-tree="${RELEASE_GIT_TREE}" \
       io.growthos.new-api.patch-series-sha256="${PATCH_SERIES_SHA256}" \
       io.growthos.new-api.patched-tree-sha256="${PATCHED_TREE_SHA256}" \

@@ -29,6 +29,8 @@ var moduleGraphFiles = []string{
 	"relaykit/go.sum",
 	"tokenkit/go.mod",
 	"tokenkit/go.sum",
+	"pluginkit/go.mod",
+	"pluginkit/go.sum",
 	"web/bun.lock",
 	"web/package.json",
 	"web/shared/lobe-ui-adapter/package.json",

@@ -19,8 +19,10 @@ import (
 	"github.com/QuantumNous/new-api/model"
 	"github.com/QuantumNous/new-api/service"
 	"github.com/QuantumNous/new-api/setting"
+	"github.com/QuantumNous/new-api/setting/config"
 	"github.com/QuantumNous/new-api/setting/model_setting"
 	"github.com/QuantumNous/new-api/setting/ratio_setting"
+	"github.com/QuantumNous/new-api/setting/request_plugin_setting"
 	"github.com/bytedance/gopkg/util/gopool"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
@@ -101,7 +103,7 @@ func TestSettlementDispatchSupportedRoutesUseOneAuthenticatedBindingAndOnePhysic
 			channelType:       constant.ChannelTypeOpenAI,
 			requestBody:       `{"model":"gpt-4o-mini","stream":true,"input":"hello"}`,
 			wantUpstreamPath:  "/v1/responses",
-			upstreamBody:      settlementResponsesStreamBody("resp-stream"),
+			upstreamBody:      `data: {"type":"response.done","response":{"id":"resp-unverified","model":"gpt-4o-mini"}}` + "\n\n" + settlementResponsesStreamBody("resp-stream"),
 			upstreamMediaType: "text/event-stream",
 		},
 		{
@@ -173,6 +175,9 @@ func TestSettlementDispatchSupportedRoutesUseOneAuthenticatedBindingAndOnePhysic
 			assert.EqualValues(t, 1, physicalWires.Load())
 			assert.False(t, leakedSettlementHeader.Load())
 			assert.Equal(t, testCase.wantUpstreamPath, observedPath.Load())
+			if testCase.name == "streaming responses" {
+				assert.Contains(t, response.Body.String(), "resp-stream")
+			}
 
 			var binding model.SettlementReadbackBinding
 			require.NoError(t, db.Where("dispatch_token_id = ?", 42).First(&binding).Error)
@@ -461,6 +466,7 @@ func TestSettlementDispatchStreamUncertaintyLeavesOneWireAndNoReceipt(t *testing
 		{name: "post-wire log persistence failure", mode: "log_persistence_failure"},
 		{name: "upstream eof before the first chunk", mode: "upstream_eof_before_first_chunk", wantErrorCode: "settlement_stream_incomplete"},
 		{name: "upstream error event before the first chunk", mode: "upstream_error_event_before_first_chunk", wantErrorCode: "settlement_stream_incomplete"},
+		{name: "responses done without verified completion", mode: "responses_done_without_completion", wantErrorCode: "settlement_stream_incomplete"},
 	}
 
 	for index, testCase := range tests {
@@ -489,6 +495,8 @@ func TestSettlementDispatchStreamUncertaintyLeavesOneWireAndNoReceipt(t *testing
 					_, _ = writer.Write([]byte(`data: {"error":{"message":"upstream overloaded","type":"server_error","code":"upstream_timeout"}}` + "\n\n"))
 				case "log_persistence_failure":
 					_, _ = writer.Write([]byte(settlementChatStreamBody("chatcmpl-log-failure")))
+				case "responses_done_without_completion":
+					_, _ = writer.Write([]byte(`data: {"type":"response.done","response":{"id":"resp-unverified","model":"gpt-4o-mini"}}` + "\n\n"))
 				}
 			}))
 			defer primary.Close()
@@ -518,12 +526,18 @@ func TestSettlementDispatchStreamUncertaintyLeavesOneWireAndNoReceipt(t *testing
 
 			requestID := settlementDispatchOpaque(byte(index + 180))
 			nonce := settlementDispatchOpaque(byte(index + 190))
+			path := "/v1/chat/completions"
+			body := `{"model":"gpt-4o-mini","stream":true,"messages":[{"role":"user","content":"hello"}]}`
+			if testCase.mode == "responses_done_without_completion" {
+				path = "/v1/responses"
+				body = `{"model":"gpt-4o-mini","stream":true,"input":"hello"}`
+			}
 			response := performSettlementDispatchRequestWithContext(
 				inboundContext,
 				engine,
 				http.MethodPost,
-				"/v1/chat/completions",
-				`{"model":"gpt-4o-mini","stream":true,"messages":[{"role":"user","content":"hello"}]}`,
+				path,
+				body,
 				requestID,
 				nonce,
 			)
@@ -544,12 +558,43 @@ func TestSettlementDispatchStreamUncertaintyLeavesOneWireAndNoReceipt(t *testing
 			require.NoError(t, db.Model(&model.Log{}).Where("settlement_binding_id = ?", binding.Id).Count(&linkedLogs).Error)
 			assert.Zero(t, linkedLogs)
 
-			replay := performSettlementDispatchRequest(engine, http.MethodPost, "/v1/chat/completions", `{"model":"gpt-4o-mini","stream":true,"messages":[{"role":"user","content":"hello"}]}`, requestID, nonce)
+			replay := performSettlementDispatchRequest(engine, http.MethodPost, path, body, requestID, nonce)
 			assert.Equal(t, http.StatusConflict, replay.Code)
 			assert.EqualValues(t, 1, primaryWires.Load())
 			assert.Zero(t, fallbackWires.Load())
 		})
 	}
+}
+
+func TestSettlementDispatchRunsWithoutRequestProcessingHooks(t *testing.T) {
+	registerRelayPlugin(t, `export const meta = {apiVersion: 1, key: "settlement-hook", name: "Test Hook", version: "1.0.0", author: {name: "Test"}};
+export function ingress() { return {action: "reject", code: "blocked.hook", message: "test hook ran"}; }`)
+	require.NoError(t, config.GlobalConfig.LoadFromDB(map[string]string{request_plugin_setting.InstancesOption: `[
+		{"id":"reject","name":"Reject","plugin":"settlement-hook","enabled":true,"global":true,"config":{}}
+	]`}))
+	t.Cleanup(func() {
+		require.NoError(t, config.GlobalConfig.LoadFromDB(map[string]string{request_plugin_setting.InstancesOption: "[]"}))
+	})
+	var wires atomic.Int32
+	upstream := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
+		wires.Add(1)
+		writer.Header().Set("Content-Type", "text/event-stream")
+		_, _ = writer.Write([]byte(plainRelayCompleteStream()))
+	}))
+	defer upstream.Close()
+	db, engine := newSettlementDispatchIntegrationHarness(t, "settlement-hook", upstream.URL, constant.ChannelTypeOpenAI, "")
+	createPlainRelayToken(t)
+	unbound := performPlainStreamRequest(engine)
+	require.Equal(t, http.StatusBadRequest, unbound.Code)
+	assert.Zero(t, wires.Load())
+
+	bound := performSettlementDispatchRequest(engine, http.MethodPost, "/v1/chat/completions",
+		plainStreamBody, settlementDispatchOpaque(81), settlementDispatchOpaque(82))
+	require.Equal(t, http.StatusOK, bound.Code)
+	assert.EqualValues(t, 1, wires.Load())
+	var binding model.SettlementReadbackBinding
+	require.NoError(t, db.First(&binding).Error)
+	assert.Equal(t, model.SettlementReadbackBindingLogLinked, binding.State)
 }
 
 func TestSettlementDispatchRejectsURLMediaBeforeTokenCountingEgress(t *testing.T) {

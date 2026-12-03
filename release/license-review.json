@@ -1,6 +1,6 @@
 {
   "schema_version": "new-api-license-review/v1",
-  "status": "APPROVED",
+  "status": "HOLD",
   "distribution": "ghcr.io/mlhjyx/new-api OCI image plus public corresponding source",
   "reviewed_license_expressions": [
     "0BSD",
@@ -22,13 +22,13 @@
       "ecosystem": "Go",
       "name": "github.com/Calcium-Ion/go-epay",
       "previous_version": "v0.0.4",
-      "resolved_version": "v0.0.5",
-      "artifact_integrity": "h1:TgIx44c/bhdFqso4kbmDzZFzgyDJLma5hMDNA6sOXbo=",
+      "resolved_version": "v0.0.6",
+      "artifact_integrity": "h1:u8EswoIlWSY4OX5h6G0ptXXX/ZEjUYKS3Gr7cH2agJ8=",
       "license_expression": "MIT",
       "license_file_sha256": "86f028deb5895d8994571a0393face710851c29bb938e9b23fe7a9828efd99a8",
       "bundle_reachability": "runtime-linked",
       "decision": "UPGRADED_TO_EXACT_LICENSED_COMMIT",
-      "evidence_uri": "https://github.com/Calcium-Ion/go-epay/blob/b6694eb473b09a94decd8ee71f9946156fda5e17/LICENSE"
+      "evidence_uri": "https://github.com/Calcium-Ion/go-epay/blob/4f81ae251ad9f92bbb0439e3c349ac7d9d29dbae/LICENSE"
     },
     {
       "ecosystem": "npm",
@@ -68,10 +68,10 @@
     }
   ],
   "evidence": {
-    "go_mod_sha256": "785733e1ab835b0ef3213ec2afdd56ef2fd275171b8bb860ec27f418d600b247",
-    "go_sum_sha256": "8393c63f752f7ce7badd3b6562186e076f2bda0f4a8c7746d049e499fae3a3e4",
-    "bun_lock_sha256": "a3e4554156d162cba54c5151e22e534cfa338195e259a22b2915db26d1c94585",
-    "electron_lock_sha256": "1943bfd4a8874c2ba36a8b584598106561c8d9635932a174f71d4e0fa78c840f",
+    "go_mod_sha256": "55b09edaca671c171fec6948a0a92611c245f50203f6b648d7432d2255ff27a3",
+    "go_sum_sha256": "ee144252996cf20f3677e94caed1b37b9411fcb2b62bf275b7306bc889a505a8",
+    "bun_lock_sha256": "2095c2590cad1f592acc5d42589d746a832f9f46def7eb55b81e5627215d4b30",
+    "electron_lock_sha256": "16eb529751b3c49619fa48ca765f0fa0b58ce335c90a38989526445f6acc5a56",
     "adapter_sha256": "beba0d5f7daa8ae401d665603edfa67db08ea95f999ac856d619375bb012ef61",
     "license_sha256": "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef",
     "upstream_notice_sha256": "528067fcdf4f9d7e3fdb489d02cbdd36a0efa63fc2eb1686340612c26beb9f33"

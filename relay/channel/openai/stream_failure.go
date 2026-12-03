@@ -9,6 +9,7 @@ import (
 	"sync/atomic"
 
 	"github.com/QuantumNous/new-api/common"
+	"github.com/QuantumNous/new-api/constant"
 	"github.com/QuantumNous/new-api/logger"
 	relaycommon "github.com/QuantumNous/new-api/relay/common"
 	"github.com/QuantumNous/new-api/relaykit/dto"
@@ -134,6 +135,11 @@ func checkUpstreamStreamEnd(c *gin.Context, info *relaycommon.RelayInfo, resp *h
 
 	written := c.Writer.Written()
 	retryable := info.SettlementBindingId == 0 && info.SendResponseCount == 0 && !written
+	// Provider plugins can perform a chain of upstream operations before
+	// returning a stream. Keep their output handling and avoid replaying it.
+	if info.ChannelMeta != nil && info.ApiType == constant.APITypeProviderPlugin {
+		retryable = false
+	}
 	switch endReason {
 	case relaycommon.StreamEndReasonEOF, relaycommon.StreamEndReasonScannerErr,
 		relaycommon.StreamEndReasonTimeout, relaycommon.StreamEndReasonDone:

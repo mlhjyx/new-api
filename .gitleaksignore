@@ -1,23 +1,47 @@
 # Reviewed source examples and non-secret protocol constants. Fingerprints are
-# intentionally line-bound: moving or changing a value forces a new review.
-# Re-reviewed for the upstream v1.0.0-rc.44 sync: the jimeng model keys moved
-# from the Go adaptor into plugins/tasks/jimeng/plugin.js, and the masked
-# example key moved from common/str.go into relaykit.
-Dockerfile:generic-api-key:142
-controller/token_test.go:generic-api-key:440
-controller/token_test.go:generic-api-key:468
-controller/token_test.go:generic-api-key:495
-controller/token_test.go:generic-api-key:520
+# line-bound so a move needs review. rc.52 updates the upstream Git tree ID,
+# carries the same already-reviewed mask example into a test, and adds Jimeng
+# req_key protocol selectors to local decoder fixtures.
+Dockerfile:generic-api-key:151
+controller/token_test.go:generic-api-key:444
+controller/token_test.go:generic-api-key:472
+controller/token_test.go:generic-api-key:499
+controller/token_test.go:generic-api-key:524
 middleware/auth.go:generic-api-key:360
-plugins/tasks/jimeng/plugin.js:generic-api-key:206
-plugins/tasks/jimeng/plugin.js:generic-api-key:208
-plugins/tasks/jimeng/plugin.js:generic-api-key:217
-relay/channel/vertex/service_account.go:private-key:67
-relay/helper/reasoning_suffix_test.go:generic-api-key:78
-relaykit/relayconvert/kitutil/mask.go:gcp-api-key:127
+plugins/jimeng_responses_test.go:generic-api-key:111
+plugins/jimeng_responses_test.go:generic-api-key:116
+plugins/jimeng_responses_test.go:generic-api-key:123
+plugins/jimeng_responses_test.go:generic-api-key:149
+plugins/jimeng_responses_test.go:generic-api-key:166
+plugins/jimeng_responses_test.go:generic-api-key:176
+plugins/jimeng_responses_test.go:generic-api-key:192
+plugins/jimeng_responses_test.go:generic-api-key:207
+plugins/jimeng_responses_test.go:generic-api-key:236
+plugins/jimeng_responses_test.go:generic-api-key:241
+plugins/tasks/jimeng/plugin.js:generic-api-key:186
+plugins/tasks/jimeng/plugin.js:generic-api-key:188
+plugins/tasks/jimeng/plugin.js:generic-api-key:197
+relay/channel/vertex/service_account.go:private-key:99
+relay/helper/reasoning_suffix_test.go:generic-api-key:84
+relaykit/relayconvert/kitutil/mask.go:gcp-api-key:103
+relaykit/relayconvert/kitutil/mask_test.go:gcp-api-key:37
+# The same Jimeng selectors and mask example in the two imported commits.
+19d435e7fdfdaa2b9a734a76393f112cf980b815:relaykit/relayconvert/kitutil/mask.go:gcp-api-key:102
+19d435e7fdfdaa2b9a734a76393f112cf980b815:relaykit/relayconvert/kitutil/mask_test.go:gcp-api-key:37
+c59f6fd553921702cb47dacadc9731fa01548e96:plugins/jimeng_responses_test.go:generic-api-key:111
+c59f6fd553921702cb47dacadc9731fa01548e96:plugins/jimeng_responses_test.go:generic-api-key:116
+c59f6fd553921702cb47dacadc9731fa01548e96:plugins/jimeng_responses_test.go:generic-api-key:123
+c59f6fd553921702cb47dacadc9731fa01548e96:plugins/jimeng_responses_test.go:generic-api-key:149
+c59f6fd553921702cb47dacadc9731fa01548e96:plugins/jimeng_responses_test.go:generic-api-key:166
+c59f6fd553921702cb47dacadc9731fa01548e96:plugins/jimeng_responses_test.go:generic-api-key:176
+c59f6fd553921702cb47dacadc9731fa01548e96:plugins/jimeng_responses_test.go:generic-api-key:192
+c59f6fd553921702cb47dacadc9731fa01548e96:plugins/jimeng_responses_test.go:generic-api-key:207
+c59f6fd553921702cb47dacadc9731fa01548e96:plugins/jimeng_responses_test.go:generic-api-key:236
+c59f6fd553921702cb47dacadc9731fa01548e96:plugins/jimeng_responses_test.go:generic-api-key:241
 # VChart minifies `nx.gaugePointer=` immediately after the literal `sankey`;
 # the generic-key rule treats that JavaScript property assignment as a key.
 web/dist/static/js/async/39243.288a1dc690.js:generic-api-key:2
+web/dist/static/js/async/39243.be9fcf32c7.js:generic-api-key:2
 # node-forge's minified PKCS#12 OID table and TLS handshake method names
 # (`pbeWithSHAAnd3-KeyTripleDES-CBC`, `handleClientKeyExchange`).
 web/dist/static/js/async/34369.c570de6c15.js:generic-api-key:1

@@ -56,6 +56,26 @@ func TestUnmanagedDeveloperBinaryDoesNotClaimReleaseIdentity(t *testing.T) {
 	assert.Equal(t, ReleaseIdentity{}, identity)
 }
 
+func TestLocalReleaseIdentityUsesTheExactGitHubSourceArchive(t *testing.T) {
+	revision := strings.Repeat("a", 40)
+	restore := installReleaseBuildFixture(t, revision, strings.Repeat("b", 64))
+	defer restore()
+	localArchive := "https://github.com/mlhjyx/new-api/archive/" + revision + ".tar.gz"
+
+	BuildReleaseProfile = "local"
+	_, _, err := CurrentReleaseIdentity()
+	require.ErrorContains(t, err, "source URI")
+	BuildCorrespondingSourceArchiveURI = localArchive
+	identity, available, err := CurrentReleaseIdentity()
+	require.NoError(t, err)
+	assert.True(t, available)
+	assert.Equal(t, localArchive, identity.CorrespondingSource.ArchiveURI)
+
+	BuildReleaseProfile = "managed"
+	_, _, err = CurrentReleaseIdentity()
+	require.ErrorContains(t, err, "source URI")
+}
+
 func installReleaseBuildFixture(t *testing.T, revision string, digest string) func() {
 	t.Helper()
 	restore := snapshotReleaseBuildVariables()
@@ -63,7 +83,7 @@ func installReleaseBuildFixture(t *testing.T, revision string, digest string) fu
 	BuildReleaseVersion = "production-parity-" + revision
 	BuildReleaseRevision = revision
 	BuildReleaseGitTree = strings.Repeat("c", 40)
-	BuildUpstreamRevision = "633b4c5b190dc1af99a2814391354d86948e7943"
+	BuildUpstreamRevision = releaseUpstreamRevision
 	BuildPatchSeriesSHA256 = digest
 	BuildPatchedTreeSHA256 = digest
 	BuildRecipeSHA256 = digest

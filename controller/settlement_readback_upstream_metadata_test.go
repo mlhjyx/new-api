@@ -29,6 +29,9 @@ func (settlementUpstreamMetadataBilling) Refund(*gin.Context)      {}
 func (settlementUpstreamMetadataBilling) NeedsRefund() bool        { return false }
 func (settlementUpstreamMetadataBilling) GetPreConsumedQuota() int { return 0 }
 func (settlementUpstreamMetadataBilling) Reserve(int) error        { return nil }
+func (settlementUpstreamMetadataBilling) ReserveBeforeSubmit(int) error {
+	return nil
+}
 
 // Since upstream v1.0.0-rc.44 a consume log stores its content as
 // other.content_parts and may add response_model, tool_surcharges and tiered
@@ -98,6 +101,13 @@ func TestSettlementReadbackClosedReceiptCoversRealConsumeLogWriter(t *testing.T)
 	}{
 		{name: "content parts and response model", extraContent: []*common.Message{common.NewMessage("upstream note")}, usage: &dto.Usage{PromptTokens: 10, CompletionTokens: 5, TotalTokens: 15}},
 		{name: "missing usage note", usage: nil},
+		{name: "12-hour cache writes", usage: &dto.Usage{
+			PromptTokens: 10, CompletionTokens: 5, TotalTokens: 15,
+			PromptTokensDetails: dto.InputTokenDetails{
+				CacheWriteTokens:        3,
+				CacheWriteTokensDetails: &dto.CacheWriteTokenDetails{TTL12hTokens: 2},
+			},
+		}},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
 			binding := &model.SettlementReadbackBinding{

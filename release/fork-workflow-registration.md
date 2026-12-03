@@ -8,8 +8,8 @@ has already been changed. The parent operator owns every command and readback.
 ## Fixed repository and branch
 
 - Fork repository: `mlhjyx/new-api`.
-- Approved upstream base: `633b4c5b190dc1af99a2814391354d86948e7943`
-  (upstream tag `v1.0.0-rc.44`, recorded in `release/upstream-base.json`).
+- Approved upstream base: `04dfcbb7128982d78b63a2ecb15f6d20c7305f44`
+  (upstream tag `v1.0.0-rc.52`, recorded in `release/upstream-base.json`).
 - Release branch: `production-parity/settlement-readback-v1`.
 - The release branch was created from the original exact base `bde9b2f4` and
   moves to a new upstream base only through a reviewed pull request that merges

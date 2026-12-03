@@ -25,13 +25,13 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
         with:
-          go-version: '1.26.1'
+          go-version-file: go.mod
           cache: true
 
       - name: Set up Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: '1.4.0'
+          bun-version: '1.4.4'
 
       - name: Scan the exact pull request tree for secrets
         run: |
@@ -48,7 +48,7 @@ jobs:
 
       - name: Build the frozen frontend
         run: |
-          # Upstream v1.0.0-rc.44 ships one web app in web/ (classic and
+          # Upstream v1.0.0-rc.52 ships one web app in web/ (classic and
           # default were removed); the Dockerfile builds it the same way.
           cd web
           bun install --frozen-lockfile
@@ -144,7 +144,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
         with:
-          go-version: '1.26.1'
+          go-version-file: go.mod
           cache: true
 
       - name: Install database ownership sentinels
@@ -192,7 +192,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
         with:
-          go-version: '1.26.1'
+          go-version-file: go.mod
           cache: true
 
       - name: Generate source dependency SBOM
@@ -246,7 +246,7 @@ jobs:
             NEW_API_VERSION=${{ env.NEW_API_VERSION }}
             RELEASE_REVISION=${{ env.RELEASE_REVISION }}
             RELEASE_GIT_TREE=${{ env.RELEASE_GIT_TREE }}
-            UPSTREAM_REVISION=633b4c5b190dc1af99a2814391354d86948e7943
+            UPSTREAM_REVISION=04dfcbb7128982d78b63a2ecb15f6d20c7305f44
             PATCH_SERIES_SHA256=${{ env.PATCH_SHA256 }}
             PATCHED_TREE_SHA256=${{ env.TREE_SHA256 }}
             BUILD_RECIPE_SHA256=${{ env.RECIPE_SHA256 }}

@@ -17,7 +17,7 @@ func TestResolvedRuntimeEpayModuleContainsPinnedLicenseBytes(t *testing.T) {
 	evidence, err := VerifyRuntimeEpayModule(context.Background(), repo)
 
 	require.NoError(t, err)
-	assert.Equal(t, "v0.0.5", evidence.Version)
+	assert.Equal(t, "v0.0.6", evidence.Version)
 	assert.Equal(t, "86f028deb5895d8994571a0393face710851c29bb938e9b23fe7a9828efd99a8", evidence.LicenseSHA256)
 }
 
@@ -55,18 +55,19 @@ func TestRepositoryDirectInventoryExactlyMatchesLocksAndReviewedTable(t *testing
 	report, err := VerifyRepository(repo, true)
 
 	require.NoError(t, err)
-	assert.Equal(t, 73, report.GoDirect)
-	assert.Equal(t, 84, report.WebDirect)
+	assert.Equal(t, 75, report.GoDirect)
+	assert.Equal(t, 83, report.WebDirect)
 	assert.Equal(t, 3, report.ElectronDirect)
-	assert.Equal(t, "v0.0.5", report.RuntimeEpayVersion)
+	assert.Equal(t, "v0.0.6", report.RuntimeEpayVersion)
 	assert.Equal(t, "86f028deb5895d8994571a0393face710851c29bb938e9b23fe7a9828efd99a8", report.RuntimeEpayLicenseSHA256)
-	assert.Equal(t, "APPROVED", report.ReviewStatus)
+	assert.Equal(t, "HOLD", report.ReviewStatus)
 	assert.Equal(t, 0, report.UnresolvedPackages)
 	assert.Regexp(t, `^[0-9a-f]{64}$`, report.AdapterSHA256)
 }
 
-func TestReleaseVerificationAcceptsClosedLicenseReview(t *testing.T) {
-	repo := filepath.Clean(filepath.Join("..", ".."))
+func TestReleaseVerificationAcceptsApprovedLicenseReview(t *testing.T) {
+	repo := copyLicenseFixture(t)
+	replaceLicenseOnce(t, filepath.Join(repo, "release/license-review.json"), `"status": "HOLD"`, `"status": "APPROVED"`)
 
 	_, err := VerifyRepository(repo, false)
 
@@ -119,7 +120,7 @@ func TestLicenseReviewIsClosedAndBindsExactResolutions(t *testing.T) {
 
 	repo = copyLicenseFixture(t)
 	path = filepath.Join(repo, "release/license-review.json")
-	replaceLicenseOnce(t, path, "\"evidence_uri\": \"https://github.com/Calcium-Ion/go-epay/blob/b6694eb473b09a94decd8ee71f9946156fda5e17/LICENSE\"\n    }", "\"evidence_uri\": \"https://github.com/Calcium-Ion/go-epay/blob/b6694eb473b09a94decd8ee71f9946156fda5e17/LICENSE\",\n      \"unexpected\": true\n    }")
+	replaceLicenseOnce(t, path, "\"evidence_uri\": \"https://github.com/Calcium-Ion/go-epay/blob/4f81ae251ad9f92bbb0439e3c349ac7d9d29dbae/LICENSE\"\n    }", "\"evidence_uri\": \"https://github.com/Calcium-Ion/go-epay/blob/4f81ae251ad9f92bbb0439e3c349ac7d9d29dbae/LICENSE\",\n      \"unexpected\": true\n    }")
 	_, err = VerifyRepository(repo, true)
 	assert.ErrorContains(t, err, "closed license review")
 
@@ -143,6 +144,9 @@ func copyLicenseFixture(t *testing.T) string {
 	for _, name := range []string{
 		"go.mod",
 		"go.sum",
+		"relaykit/go.mod",
+		"tokenkit/go.mod",
+		"pluginkit/go.mod",
 		"web/bun.lock",
 		"web/package.json",
 		"electron/package.json",
